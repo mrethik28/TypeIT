@@ -3,7 +3,6 @@ import { submitScore } from "../api";
 import { NICKNAME_PATTERN, type Duration } from "../core/shared";
 import { loadNickname, saveNickname } from "../core/storage";
 import { useGranny } from "../granny/GrannyContext";
-import { LINES } from "../granny/lines";
 
 export function SubmitScore(props: { wpm: number; accuracy: number; duration: Duration }) {
   const { say } = useGranny();
@@ -22,7 +21,7 @@ export function SubmitScore(props: { wpm: number; accuracy: number; duration: Du
       await submitScore({ nickname: name, ...props });
       saveNickname(name);
       setStatus("sent");
-      say(LINES.submitted, "scoff");
+      say("submitted", "scoff");
     } catch (err) {
       setStatus((err as Error).message);
     }
@@ -32,8 +31,8 @@ export function SubmitScore(props: { wpm: number; accuracy: number; duration: Du
   return (
     <form className="submit-score" onSubmit={submit}>
       <label>
-        Nickname
-        <input value={nickname} maxLength={20} onChange={(e) => setNickname(e.target.value)} />
+        <span className="tape">Nickname</span>
+        <input className="paper-input" value={nickname} maxLength={20} onChange={(e) => setNickname(e.target.value)} />
       </label>
       <button disabled={status === "sending"}>Submit to leaderboard</button>
       {status !== "idle" && status !== "sending" && <p className="error" role="alert">{status}</p>}

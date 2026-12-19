@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useGranny } from "../granny/GrannyContext";
-import { LINES } from "../granny/lines";
 
 const CARDS = [
   { href: "#/test", title: "Speed test", body: "Timed test. Everyday words, random letters, or any topic you like." },
@@ -11,11 +10,11 @@ const CARDS = [
 
 export function HomeScreen() {
   const { say } = useGranny();
-  useEffect(() => say(LINES.home), [say]);
+  useEffect(() => say("home"), [say]);
   return (
     <section>
       <h1>How fast can you type?</h1>
-      <p className="lede">Mildred has been at this typewriter since 1952. She's not impressed yet.</p>
+      <p className="lede">Granny has been at this typewriter since 1952. She's not impressed yet.</p>
       <div className="cards">
         {CARDS.map((c) => (
           <a key={c.href} href={c.href} className="card">

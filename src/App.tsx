@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { GrannyProvider } from "./granny/GrannyContext";
+import { ThemeProvider, ThemeToggle } from "./theme";
 import { HomeScreen } from "./screens/HomeScreen";
 import { TestScreen } from "./screens/TestScreen";
 import { LearnScreen } from "./screens/LearnScreen";
@@ -28,15 +29,15 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
   useEffect(() => {
-    document.title = route ? `${ROUTES[route].label} · TypeIT` : "TypeIT";
+    document.title = route ? `${ROUTES[route].label} · GrannyType` : "GrannyType";
   }, [route]);
 
   const { Screen } = ROUTES[route];
   return (
-    <>
+    <ThemeProvider>
       <header className="topbar">
         <a href="#/" className="logo">
-          Type<span>IT</span>
+          Granny<span>Type</span>
         </a>
         <nav aria-label="Main">
           {(Object.keys(ROUTES) as Route[])
@@ -47,10 +48,11 @@ export function App() {
               </a>
             ))}
         </nav>
+        <ThemeToggle />
       </header>
       <GrannyProvider>
         <Screen key={route} />
       </GrannyProvider>
-    </>
+    </ThemeProvider>
   );
 }

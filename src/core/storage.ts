@@ -19,7 +19,7 @@ export interface Settings {
   topic: string;
 }
 
-const KEYS = { history: "typeit:history:v1", settings: "typeit:settings:v1", nickname: "typeit:nickname" };
+const KEYS = { history: "grannytype:history:v1", settings: "grannytype:settings:v1", nickname: "grannytype:nickname" };
 const MAX_HISTORY = 500;
 
 function read<T>(key: string, fallback: T): T {

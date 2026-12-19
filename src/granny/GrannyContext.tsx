@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTheme } from "../theme";
 import { Granny } from "./Granny";
-import { pick, type Mood } from "./lines";
+import { linesFor, pick, type LineKey, type Mood } from "./lines";
 
 interface GrannyApi {
-  say: (line: string | readonly string[], mood?: Mood) => void;
+  say: (key: LineKey, mood?: Mood) => void;
   peck: () => void;
 }
 
@@ -18,14 +19,19 @@ export function useGranny(): GrannyApi {
 const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 export function GrannyProvider({ children }: { children: ReactNode }) {
+  const { theme } = useTheme();
+  const dark = theme === "dark";
+  const darkRef = useRef(dark);
+  darkRef.current = dark;
+
   const [line, setLine] = useState("");
   const [mood, setMood] = useState<Mood>("idle");
   const [shown, setShown] = useState(0);
   const [typing, setTyping] = useState(false);
   const typingTimer = useRef<number | undefined>(undefined);
 
-  const say = useCallback((l: string | readonly string[], m: Mood = "idle") => {
-    const text = typeof l === "string" ? l : pick(l);
+  const say = useCallback((key: LineKey, m: Mood = "idle") => {
+    const text = pick(linesFor(key, darkRef.current));
     setLine(text);
     setMood(m);
     setShown(reduceMotion() ? text.length : 0);
@@ -37,12 +43,20 @@ export function GrannyProvider({ children }: { children: ReactNode }) {
     typingTimer.current = window.setTimeout(() => setTyping(false), 350);
   }, []);
 
+  // Comment when the lights are switched (but not on load).
+  const prevDark = useRef(dark);
+  useEffect(() => {
+    if (prevDark.current === dark) return;
+    prevDark.current = dark;
+    say("themeSwitch", dark ? "impressed" : "scoff");
+  }, [dark, say]);
+
   // typewriter reveal of the speech bubble
   useEffect(() => {
     if (shown >= line.length) return;
-    const id = window.setTimeout(() => setShown((n) => n + 1), 24);
+    const id = window.setTimeout(() => setShown((n) => n + 1), dark ? 40 : 24);
     return () => window.clearTimeout(id);
-  }, [shown, line]);
+  }, [shown, line, dark]);
 
   const api = useMemo(() => ({ say, peck }), [say, peck]);
   const talking = shown < line.length;
@@ -58,7 +72,6 @@ export function GrannyProvider({ children }: { children: ReactNode }) {
               <span className="sr-only" aria-live="polite">
                 {line}
               </span>
-              <span className="bubble-name">— Mildred</span>
             </div>
           )}
         </aside>

@@ -3,7 +3,6 @@ import { FINGER_OF, fingerLabel, ROWS, type Finger } from "../core/keyboard";
 import { pickWords } from "../core/words";
 import { COMMON_WORDS } from "../data/commonWords";
 import { useGranny } from "../granny/GrannyContext";
-import { LINES } from "../granny/lines";
 
 const nextWord = () => pickWords(COMMON_WORDS, 1, 4)[0];
 
@@ -15,10 +14,10 @@ export function LearnScreen() {
   const [stats, setStats] = useState({ words: 0, keys: 0, errors: 0 });
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => say(LINES.learnIntro), [say]);
+  useEffect(() => say("learnIntro"), [say]);
   useEffect(() => inputRef.current?.focus(), []);
   useEffect(() => {
-    if (stats.words > 0 && stats.words % 5 === 0) say(LINES.learnTips);
+    if (stats.words > 0 && stats.words % 5 === 0) say("learnTips");
   }, [stats.words, say]);
 
   const done = typed.length === word.length;
@@ -36,7 +35,7 @@ export function LearnScreen() {
       } else setTyped(typed + ch);
       return;
     }
-    if (stats.errors % 3 === 0) say(LINES.learnMistake, "scoff");
+    if (stats.errors % 3 === 0) say("learnMistake", "scoff");
     setStats((s) => ({ ...s, keys: s.keys + 1, errors: s.errors + 1 }));
     setFlash(ch);
     window.setTimeout(() => setFlash(null), 250);

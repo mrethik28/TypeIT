@@ -4,15 +4,23 @@ import {
   type TestResult, type TestState,
 } from "../core/engine";
 import { pickWords, randomLetterWords } from "../core/words";
-import { DURATIONS, normalizeTopic, TOPIC_PATTERN, type Duration } from "../core/shared";
+import { normalizeTopic, TOPIC_PATTERN } from "../core/shared";
+import { KeycapGroup, RulerSlider, Tape, TimerDial, type KeycapOption } from "../components/Controls";
+import { DURATION_OPTIONS } from "../components/durations";
 import {
   addHistory, bestWpm, loadHistory, loadSettings, saveSettings, type Settings, type WordSource,
 } from "../core/storage";
 import { COMMON_WORDS } from "../data/commonWords";
 import { useGranny } from "../granny/GrannyContext";
-import { LINES, resultLine } from "../granny/lines";
+import { resultLine } from "../granny/lines";
 import { fetchTopicWords } from "../api";
 import { SubmitScore } from "./SubmitScore";
+
+const SOURCE_OPTIONS: KeycapOption<WordSource>[] = [
+  { value: "common", cap: "Aa", label: "Everyday", hint: "Common English words" },
+  { value: "letters", cap: "?x", label: "Gibberish", hint: "Random letters" },
+  { value: "topic", cap: "✦", label: "Topic", hint: "Words about any topic, picked by AI" },
+];
 
 type Phase = "setup" | "loading" | "running" | "done";
 const BATCH = 80;
@@ -34,7 +42,7 @@ export function TestScreen() {
   const testRef = useRef(test);
   testRef.current = test;
 
-  useEffect(() => say(LINES.testSetup), [say]);
+  useEffect(() => say("testSetup"), [say]);
   useEffect(() => saveSettings(settings), [settings]);
 
   const update = <K extends keyof Settings>(k: K, v: Settings[K]) => setSettings((s) => ({ ...s, [k]: v }));
@@ -49,19 +57,19 @@ export function TestScreen() {
       if (source === "topic") {
         const topic = normalizeTopic(settings.topic);
         if (!TOPIC_PATTERN.test(topic)) {
-          say("A topic, dear. Two to forty letters. It's not complicated.", "scoff");
+          say("topicInvalid", "scoff");
           return;
         }
         if (lastTopic.current === topic) {
           words = pool;
         } else {
           setPhase("loading");
-          say(LINES.topicLoading, "think");
+          say("topicLoading", "think");
           try {
             words = await fetchTopicWords(topic);
             lastTopic.current = topic;
           } catch {
-            say(LINES.topicFailed, "scoff");
+            say("topicFailed", "scoff");
             source = "common";
             lastTopic.current = null;
           }
@@ -72,7 +80,7 @@ export function TestScreen() {
       setTest(createTest(makeWords(source, words, settings.avgLen)));
       setResult(null);
       setPhase("running");
-      if (source === settings.source) say(LINES.testReady);
+      if (source === settings.source) say("testReady");
       requestAnimationFrame(() => inputRef.current?.focus());
     },
     [pool, settings, say],
@@ -98,8 +106,8 @@ export function TestScreen() {
     });
     setResult({ r, pb });
     setPhase("done");
-    const { line, mood } = resultLine(r.wpm, r.accuracy, pb);
-    say(line, mood);
+    const { key, mood } = resultLine(r.wpm, r.accuracy, pb);
+    say(key, mood);
   }, [durationMs, effectiveSource, settings.duration, settings.topic, say]);
 
   const elapsed = startedAt === null ? 0 : Math.max(0, now - startedAt);
@@ -126,52 +134,64 @@ export function TestScreen() {
     }
   };
 
+  const locked = phase === "loading" || (phase === "running" && startedAt !== null);
   const live = startedAt !== null && elapsed > 1000 ? computeResult(test, elapsed) : null;
   const running = phase === "running";
 
   return (
     <section>
       <h1>Speed test</h1>
-      <fieldset className="settings" disabled={phase === "loading" || (running && startedAt !== null)}>
+      <fieldset className="deck" disabled={locked}>
         <legend className="sr-only">Test settings</legend>
-        <label>
-          Words
-          <select value={settings.source} onChange={(e) => update("source", e.target.value as WordSource)}>
-            <option value="common">Everyday words</option>
-            <option value="letters">Random letters</option>
-            <option value="topic">Topic (AI)</option>
-          </select>
-        </label>
+        <div className="deck-group">
+          <Tape id="lbl-source">Words</Tape>
+          <KeycapGroup
+            label="Words"
+            labelledBy="lbl-source"
+            options={SOURCE_OPTIONS}
+            value={settings.source}
+            onChange={(v) => update("source", v)}
+            disabled={locked}
+          />
+        </div>
+        <div className="deck-group">
+          <Tape id="lbl-len">Word length</Tape>
+          <RulerSlider
+            labelledBy="lbl-len"
+            min={3}
+            max={9}
+            unit="letters on average"
+            value={settings.avgLen}
+            onChange={(v) => update("avgLen", v)}
+            disabled={locked}
+          />
+        </div>
+        <div className="deck-group">
+          <Tape id="lbl-time">Timer</Tape>
+          <TimerDial
+            labelledBy="lbl-time"
+            options={DURATION_OPTIONS}
+            value={settings.duration}
+            onChange={(v) => update("duration", v)}
+            disabled={locked}
+          />
+        </div>
         {settings.source === "topic" && (
-          <label>
-            Topic
+          <div className="deck-group deck-topic">
+            <Tape id="lbl-topic">Topic</Tape>
             <input
+              className="paper-input"
+              aria-labelledby="lbl-topic"
               value={settings.topic}
               maxLength={40}
-              placeholder="e.g. outer space"
+              placeholder="outer space, cheese, the 1920s…"
               onChange={(e) => update("topic", e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && void start()}
             />
-          </label>
+          </div>
         )}
-        <label>
-          Avg. word length
-          <select value={settings.avgLen} onChange={(e) => update("avgLen", Number(e.target.value))}>
-            {[3, 4, 5, 6, 7, 8, 9].map((n) => (
-              <option key={n} value={n}>{n}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Time
-          <select value={settings.duration} onChange={(e) => update("duration", Number(e.target.value) as Duration)}>
-            {DURATIONS.map((d) => (
-              <option key={d} value={d}>{d < 60 ? `${d} s` : `${d / 60} min`}</option>
-            ))}
-          </select>
-        </label>
-        <button className="primary" onClick={() => void start()}>
-          {phase === "setup" ? "Start" : "New test"}
+        <button type="button" className="return-key" onClick={() => void start()}>
+          <span aria-hidden="true">⏎</span> {phase === "setup" ? "Start" : "New test"}
         </button>
       </fieldset>
 

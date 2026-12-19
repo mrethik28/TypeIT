@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { DURATIONS, type Duration } from "../core/shared";
 import { clearHistory, loadHistory, type HistoryEntry } from "../core/storage";
 import { useGranny } from "../granny/GrannyContext";
-import { LINES } from "../granny/lines";
 import { DurationTabs } from "./DurationTabs";
 
 const fmtDate = (t: number) => new Date(t).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -16,7 +15,7 @@ export function HistoryScreen() {
     const last = history.at(-1);
     return last ? last.duration : 60;
   });
-  useEffect(() => say(history.length ? LINES.history : LINES.historyEmpty), [say, history.length]);
+  useEffect(() => say(history.length ? "history" : "historyEmpty"), [say, history.length]);
 
   const rows = useMemo(() => history.filter((h) => h.duration === duration), [history, duration]);
   const counts = useMemo(

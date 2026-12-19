@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { fetchLeaderboard } from "../api";
 import type { Duration, LeaderboardEntry } from "../core/shared";
 import { useGranny } from "../granny/GrannyContext";
-import { LINES } from "../granny/lines";
 import { DurationTabs } from "./DurationTabs";
 
 export function LeaderboardScreen() {
@@ -10,7 +9,7 @@ export function LeaderboardScreen() {
   const [duration, setDuration] = useState<Duration>(60);
   const [state, setState] = useState<{ entries?: LeaderboardEntry[]; error?: string }>({});
 
-  useEffect(() => say(LINES.leaderboard), [say]);
+  useEffect(() => say("leaderboard"), [say]);
   useEffect(() => {
     let alive = true;
     setState({});
@@ -19,7 +18,7 @@ export function LeaderboardScreen() {
       .catch((e: Error) => {
         if (!alive) return;
         setState({ error: e.message });
-        say(LINES.leaderboardDown, "scoff");
+        say("leaderboardDown", "scoff");
       });
     return () => {
       alive = false;

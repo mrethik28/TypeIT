@@ -1,9 +1,10 @@
-# TypeIT
+# GrannyType
 
 A typing-speed test and touch-typing tutor that runs in the browser, supervised by
-**Mildred**, a grumpy grandmother at her typewriter who has opinions about your WPM.
+a grumpy grandmother at her typewriter who has opinions about your WPM. Turn the
+lights off and she gets... worse.
 
-TypeIT started as a high-school Python/Tkinter project. That version lives on the
+GrannyType started life as TypeIT, a high-school Python/Tkinter project. That version lives on the
 [`old-version`](../../tree/old-version) branch.
 
 ## Features
@@ -16,6 +17,8 @@ TypeIT started as a high-school Python/Tkinter project. That version lives on th
   the finger to use.
 - **Your progress**: local history (kept in your browser) with a WPM chart.
 - **Leaderboard**: a global, nickname-based leaderboard for everyday-word tests.
+- **Lights on / lights off**: light and dark themes. Follows your system setting
+  until you flip the lamp.
 
 ## Stack
 
@@ -28,7 +31,8 @@ TypeIT started as a high-school Python/Tkinter project. That version lives on th
 
 ```
 src/core/      pure logic: typing engine, word picking, keyboard map, storage (unit-tested)
-src/granny/    Mildred: SVG avatar, moods, dialogue
+src/granny/    Granny: SVG avatar, moods, dialogue (incl. lights-off variants)
+src/components/ typewriter-style controls: keycaps, timer dial, margin ruler
 src/screens/   pages
 worker/        API: /api/words, /api/leaderboard, /api/scores
 ```
@@ -55,6 +59,14 @@ npm run deploy                               # later deploys
 ```
 
 The first deploy creates the D1 database. The Worker creates its tables on first use.
+
+## Where data lives
+
+| Data | Where |
+| --- | --- |
+| Your test history, settings, theme, nickname | Your browser's `localStorage`. Never sent anywhere. |
+| Leaderboard entries (nickname, WPM, accuracy, test length, time) | Cloudflare D1, `scores` table |
+| Words generated for each topic | Cloudflare D1, `topic_words` table (7-day cache) |
 
 ## API limits
 

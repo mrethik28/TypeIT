@@ -19,6 +19,6 @@ describe("parseScore", () => {
   });
   it("filters rude names", () => {
     expect(isClean("Sh it")).toBe(false);
-    expect(isClean("Mildred")).toBe(true);
+    expect(isClean("Grandma")).toBe(true);
   });
 });
