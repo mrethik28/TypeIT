@@ -1,16 +1,6 @@
-import type { Duration } from "./shared";
+import type { Duration, HistoryEntry, WordSource } from "./shared";
 
-export type WordSource = "common" | "letters" | "topic";
-
-export interface HistoryEntry {
-  at: number;
-  wpm: number;
-  rawWpm: number;
-  accuracy: number;
-  duration: Duration;
-  source: WordSource;
-  topic?: string;
-}
+export type { HistoryEntry, WordSource };
 
 export interface Settings {
   source: WordSource;

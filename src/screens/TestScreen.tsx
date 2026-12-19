@@ -15,6 +15,7 @@ import { useGranny, withViewTransition } from "../granny/GrannyContext";
 import { resultLine } from "../granny/lines";
 import { fetchTopicWords } from "../api";
 import { SubmitScore } from "./SubmitScore";
+import { useAuth } from "../auth/AuthContext";
 
 const SOURCE_OPTIONS: KeycapOption<WordSource>[] = [
   { value: "common", cap: "Aa", label: "Everyday", hint: "Common English words" },
@@ -31,6 +32,7 @@ function makeWords(source: WordSource, pool: string[], avgLen: number, n = BATCH
 
 export function TestScreen() {
   const { say, peck, setStage } = useGranny();
+  const { recordResult } = useAuth();
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [phase, setPhase] = useState<Phase>("setup");
   const [test, setTest] = useState<TestState>(() => createTest([]));
@@ -120,15 +122,17 @@ export function TestScreen() {
     const history = loadHistory();
     const prevBest = bestWpm(history, settings.duration, effectiveSource);
     const pb = history.length > 0 && r.wpm > prevBest;
-    addHistory({
+    const entry = {
       at: Date.now(), wpm: r.wpm, rawWpm: r.rawWpm, accuracy: r.accuracy, duration: settings.duration,
-      source: effectiveSource, topic: effectiveSource === "topic" ? normalizeTopic(settings.topic) : undefined,
-    });
+      source: effectiveSource, ...(effectiveSource === "topic" ? { topic: normalizeTopic(settings.topic) } : {}),
+    };
+    addHistory(entry);
+    recordResult(entry);
     setResult({ r, pb });
     setPhase("done");
     const { key, mood } = resultLine(r.wpm, r.accuracy, pb);
     say(key, mood);
-  }, [durationMs, effectiveSource, settings.duration, settings.topic, say]);
+  }, [durationMs, effectiveSource, settings.duration, settings.topic, say, recordResult]);
 
   const elapsed = startedAt === null ? 0 : Math.max(0, now - startedAt);
   const remaining = Math.max(0, durationMs - elapsed);

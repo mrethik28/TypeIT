@@ -1,5 +1,6 @@
 import { flushSync } from "react-dom";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useAuth } from "../auth/AuthContext";
 import { useTheme } from "../theme";
 import { Granny } from "./Granny";
 import { linesFor, pick, type LineKey, type Mood } from "./lines";
@@ -63,6 +64,18 @@ export function GrannyProvider({ children }: { children: ReactNode }) {
     prevDark.current = dark;
     say("themeSwitch", dark ? "impressed" : "scoff");
   }, [dark, say]);
+
+  // React to signing in or out (but not to the initial session check).
+  const { user, ready } = useAuth();
+  const signedIn = !!user;
+  const prevSignedIn = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    if (prevSignedIn.current !== null && prevSignedIn.current !== signedIn) {
+      say(signedIn ? "signedIn" : "signedOut", signedIn ? "impressed" : "scoff");
+    }
+    prevSignedIn.current = signedIn;
+  }, [ready, signedIn, say]);
 
   // typewriter reveal of the speech bubble
   useEffect(() => {

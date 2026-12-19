@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { DURATIONS, type Duration } from "../core/shared";
 import { clearHistory, loadHistory, type HistoryEntry } from "../core/storage";
 import { useGranny } from "../granny/GrannyContext";
+import { useAuth } from "../auth/AuthContext";
+import { clearServerHistory, fetchServerHistory } from "../api";
 import { DurationTabs } from "./DurationTabs";
 
 const fmtDate = (t: number) => new Date(t).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -10,57 +12,92 @@ const sourceLabel = (h: HistoryEntry) =>
 
 export function HistoryScreen() {
   const { say } = useGranny();
-  const [history, setHistory] = useState(loadHistory);
-  const [duration, setDuration] = useState<Duration>(() => {
-    const last = history.at(-1);
-    return last ? last.duration : 60;
-  });
-  useEffect(() => say(history.length ? "history" : "historyEmpty"), [say, history.length]);
+  const { ready, user } = useAuth();
+  const signedIn = !!user;
+  // null while loading the account's history
+  const [history, setHistory] = useState<HistoryEntry[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [duration, setDuration] = useState<Duration | null>(null);
 
-  const rows = useMemo(() => history.filter((h) => h.duration === duration), [history, duration]);
+  useEffect(() => {
+    if (!ready) return;
+    let alive = true;
+    setError(null);
+    if (!signedIn) {
+      setHistory(loadHistory());
+      return;
+    }
+    setHistory(null);
+    fetchServerHistory()
+      .then((h) => alive && setHistory(h))
+      .catch((e: Error) => {
+        if (!alive) return;
+        setError(`Couldn't load your synced history (${e.message}). Showing this browser's instead.`);
+        setHistory(loadHistory());
+      });
+    return () => {
+      alive = false;
+    };
+  }, [ready, signedIn]);
+
+  const count = history?.length ?? 0;
+  const loaded = history !== null;
+  useEffect(() => {
+    if (loaded) say(count ? "history" : "historyEmpty");
+  }, [say, count, loaded]);
+
+  const shown = duration ?? history?.at(-1)?.duration ?? 60;
+  const rows = useMemo(() => (history ?? []).filter((h) => h.duration === shown), [history, shown]);
   const counts = useMemo(
-    () => Object.fromEntries(DURATIONS.map((d) => [d, history.filter((h) => h.duration === d).length])),
+    () => Object.fromEntries(DURATIONS.map((d) => [d, (history ?? []).filter((h) => h.duration === d).length])),
     [history],
   );
+
+  const clear = async () => {
+    const what = signedIn ? "all your test history, on every device" : "all your test history in this browser";
+    if (!confirm(`Delete ${what}? This can't be undone.`)) return;
+    try {
+      if (signedIn) await clearServerHistory();
+      clearHistory();
+      setHistory([]);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
 
   return (
     <section>
       <h1>Your progress</h1>
-      <p className="lede">Stored in this browser only.</p>
-      <DurationTabs value={duration} onChange={setDuration} counts={counts} />
-      {rows.length === 0 ? (
-        <p className="muted">No {duration}-second tests yet. <a href="#/test">Take one.</a></p>
+      <p className="lede">{signedIn ? "Synced to your account." : "Stored in this browser only. Sign in to keep it on every device."}</p>
+      {error && <p className="error" role="alert">{error}</p>}
+      {history === null ? (
+        <p className="muted">Fetching your records…</p>
       ) : (
         <>
-          <WpmChart rows={rows} />
-          <table className="table">
-            <caption className="sr-only">Test history, newest first</caption>
-            <thead>
-              <tr><th>When</th><th>Words</th><th className="num">WPM</th><th className="num">Accuracy</th></tr>
-            </thead>
-            <tbody>
-              {[...rows].reverse().slice(0, 50).map((h) => (
-                <tr key={h.at}>
-                  <td>{fmtDate(h.at)}</td><td>{sourceLabel(h)}</td>
-                  <td className="num">{h.wpm}</td><td className="num">{h.accuracy}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DurationTabs value={shown} onChange={setDuration} counts={counts} />
+          {rows.length === 0 ? (
+            <p className="muted">No {shown}-second tests yet. <a href="#/test">Take one.</a></p>
+          ) : (
+            <>
+              <WpmChart rows={rows} />
+              <table className="table">
+                <caption className="sr-only">Test history, newest first</caption>
+                <thead>
+                  <tr><th>When</th><th>Words</th><th className="num">WPM</th><th className="num">Accuracy</th></tr>
+                </thead>
+                <tbody>
+                  {[...rows].reverse().slice(0, 50).map((h) => (
+                    <tr key={h.at}>
+                      <td>{fmtDate(h.at)}</td><td>{sourceLabel(h)}</td>
+                      <td className="num">{h.wpm}</td><td className="num">{h.accuracy}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+          {count > 0 && <button className="link danger" onClick={clear}>Clear history</button>}
         </>
-      )}
-      {history.length > 0 && (
-        <button
-          className="link danger"
-          onClick={() => {
-            if (confirm("Delete all your local test history? This can't be undone.")) {
-              clearHistory();
-              setHistory([]);
-            }
-          }}
-        >
-          Clear history
-        </button>
       )}
     </section>
   );

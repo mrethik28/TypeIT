@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { GrannyProvider } from "./granny/GrannyContext";
 import { ThemeProvider, ThemeToggle } from "./theme";
+import { AuthProvider } from "./auth/AuthContext";
+import { AccountMenu } from "./auth/AccountMenu";
+import { NicknameDialog } from "./auth/NicknameDialog";
 import { HomeScreen } from "./screens/HomeScreen";
 import { TestScreen } from "./screens/TestScreen";
 import { LearnScreen } from "./screens/LearnScreen";
@@ -35,24 +38,30 @@ export function App() {
   const { Screen } = ROUTES[route];
   return (
     <ThemeProvider>
-      <header className="topbar">
-        <a href="#/" className="logo">
-          Granny<span>Type</span>
-        </a>
-        <nav aria-label="Main">
-          {(Object.keys(ROUTES) as Route[])
-            .filter((r) => r)
-            .map((r) => (
-              <a key={r} href={`#/${r}`} aria-current={route === r ? "page" : undefined}>
-                {ROUTES[r].label}
-              </a>
-            ))}
-        </nav>
-        <ThemeToggle />
-      </header>
-      <GrannyProvider>
-        <Screen key={route} />
-      </GrannyProvider>
+      <AuthProvider>
+        <header className="topbar">
+          <a href="#/" className="logo">
+            Granny<span>Type</span>
+          </a>
+          <nav aria-label="Main">
+            {(Object.keys(ROUTES) as Route[])
+              .filter((r) => r)
+              .map((r) => (
+                <a key={r} href={`#/${r}`} aria-current={route === r ? "page" : undefined}>
+                  {ROUTES[r].label}
+                </a>
+              ))}
+          </nav>
+          <div className="topbar-end">
+            <ThemeToggle />
+            <AccountMenu />
+          </div>
+        </header>
+        <GrannyProvider>
+          <Screen key={route} />
+        </GrannyProvider>
+        <NicknameDialog />
+      </AuthProvider>
     </ThemeProvider>
   );
 }

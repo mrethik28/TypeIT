@@ -13,6 +13,7 @@
     "deploy": "npm run build && cf deploy --prebuilt"
   },
   "dependencies": {
+    "jose": "^6.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

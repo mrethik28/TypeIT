@@ -49,6 +49,9 @@ export const LINES = {
   leaderboardDown: ["The scoreboard's broken. Probably someone spilled tea on it."],
   submitted: ["There. You're on the board. Happy now?"],
   themeSwitch: ["Ugh. Who opened the curtains? My eyes."],
+  signedIn: ["Signed in, are we? Fancy. I'll remember your scores now. Every last one."],
+  signedOut: ["Off you go then. Don't let the door hit you."],
+  needsSignIn: ["The leaderboard is for people who sign in, dear. I don't let strangers on my list."],
 } as const satisfies Record<string, readonly string[]>;
 
 export type LineKey = keyof typeof LINES;
@@ -80,6 +83,9 @@ export const DARK_LINES: Partial<Record<LineKey, readonly string[]>> = {
   leaderboardDown: ["The board has gone quiet. They do that sometimes."],
   submitted: ["Your name is on the list now. You can't take it off."],
   themeSwitch: ["Ahh. Much better. Now I can see you properly."],
+  signedIn: ["Now I know who you are. I'll be keeping your records. Forever."],
+  signedOut: ["You can leave. You'll be back. They always come back."],
+  needsSignIn: ["Tell me who you are first. I only carve names I know."],
 };
 
 export function pick<T>(xs: readonly T[]): T {

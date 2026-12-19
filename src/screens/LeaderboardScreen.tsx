@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { fetchLeaderboard } from "../api";
 import type { Duration, LeaderboardEntry } from "../core/shared";
 import { useGranny } from "../granny/GrannyContext";
+import { useAuth } from "../auth/AuthContext";
 import { DurationTabs } from "./DurationTabs";
 
 export function LeaderboardScreen() {
   const { say } = useGranny();
+  const { user } = useAuth();
   const [duration, setDuration] = useState<Duration>(60);
   const [state, setState] = useState<{ entries?: LeaderboardEntry[]; error?: string }>({});
 
@@ -28,7 +30,7 @@ export function LeaderboardScreen() {
   return (
     <section>
       <h1>Leaderboard</h1>
-      <p className="lede">Best score per nickname, everyday-words tests only.</p>
+      <p className="lede">Best score per person, everyday-words tests only.{user ? "" : " Sign in to post yours."}</p>
       <DurationTabs value={duration} onChange={setDuration} />
       {state.error && <p className="error" role="alert">Couldn't load the leaderboard: {state.error}</p>}
       {!state.entries && !state.error && <p className="muted">Loading…</p>}

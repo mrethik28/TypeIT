@@ -33,3 +33,22 @@ export interface LeaderboardEntry {
   accuracy: number;
   created_at: number;
 }
+
+export type WordSource = "common" | "letters" | "topic";
+export const WORD_SOURCES: readonly WordSource[] = ["common", "letters", "topic"];
+
+export interface HistoryEntry {
+  at: number;
+  wpm: number;
+  rawWpm: number;
+  accuracy: number;
+  duration: Duration;
+  source: WordSource;
+  topic?: string;
+}
+
+export interface PublicUser {
+  nickname: string | null;
+}
+
+export const MAX_HISTORY_BATCH = 500;

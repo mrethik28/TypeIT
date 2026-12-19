@@ -116,7 +116,8 @@ kbd { font-family: var(--mono); background: var(--surface); border: 1px solid va
 .topbar nav a { padding: .35rem .7rem; border-radius: 999px; text-decoration: none; color: var(--ink); }
 .topbar nav a:hover { background: var(--paper); }
 .topbar nav a[aria-current="page"] { background: var(--ink); color: var(--surface); }
-.theme-toggle { margin-left: auto; display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: .3rem .8rem .3rem .5rem; cursor: pointer; font: inherit; font-size: .9rem; }
+.topbar-end { margin-left: auto; display: flex; align-items: center; gap: .75rem; }
+.theme-toggle { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: .3rem .8rem .3rem .5rem; cursor: pointer; font: inherit; font-size: .9rem; }
 .theme-toggle .lamp-shade { fill: #f2c14e; stroke: #b8891d; stroke-width: 1; transition: fill .3s; }
 .theme-toggle .lamp { display: grid; filter: drop-shadow(0 0 4px #f2c14e99); }
 [data-theme="dark"] .theme-toggle .lamp-shade { fill: #2a2220; stroke: #6a5a52; }
@@ -453,3 +454,22 @@ button.danger { color: var(--bad); }
 ::view-transition-new(deck), ::view-transition-new(bubble) { animation: vt-in .25s .3s ease-out both; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }
+
+/* ============ account ============ */
+.google-button { display: inline-flex; flex-direction: column; gap: .25rem; min-height: 32px; }
+.account { position: relative; }
+.account-chip { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: .2rem .8rem .2rem .25rem; font: inherit; font-size: .9rem; }
+.avatar { width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--surface); font: 700 .85rem var(--mono); }
+.account-menu { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 10; min-width: 14rem; display: grid; padding: .35rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0 / .18); }
+.account-menu button { text-align: left; border: none; background: none; color: var(--ink); padding: .55rem .75rem; border-radius: 8px; font: inherit; }
+.account-menu button:hover, .account-menu button:focus-visible { background: var(--paper); }
+.account-menu .danger { color: var(--bad); }
+.nickname-dialog { border: 2px solid var(--ink); border-radius: 16px; background: var(--surface); color: var(--ink); padding: 1.5rem; width: min(26rem, 92vw); }
+.nickname-dialog::backdrop { background: rgb(20 14 10 / .55); }
+[data-theme="dark"] .nickname-dialog { border-color: #7a1c1c; box-shadow: 0 0 40px #ff2a1a33; }
+.nickname-dialog h2 { margin-top: 0; }
+.nickname-dialog label { display: flex; flex-direction: column; margin: 1rem 0; }
+.nickname-dialog .paper-input { animation: none; }
+.nickname-dialog .row { margin-top: 1rem; }
+.nickname-dialog button.link { margin: 0; }
+.submit-score p { margin: 0; flex-basis: 100%; }
