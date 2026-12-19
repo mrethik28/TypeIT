@@ -15,7 +15,7 @@ export default defineConfig({
       GEMINI_API_KEY: bindings.secret(),
       // Public OAuth "Web application" client id from Google Cloud Console.
       // Leave empty to hide Google sign-in.
-      GOOGLE_CLIENT_ID: bindings.text(""),
+      GOOGLE_CLIENT_ID: bindings.text("816462195566-bhr5qnpqp6li2ge7jetv66250ue91l3v.apps.googleusercontent.com"),
       // Provisioned automatically by `cf deploy` on first deploy.
       DB: bindings.d1({ name: "grannytype" }),
       WORDS_LIMITER: bindings.rateLimit({ namespace: "1001", simple: { limit: 10, period: 60 } }),
