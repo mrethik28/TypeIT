@@ -31,7 +31,7 @@ export function ThemeToggle() {
   const dark = theme === "dark";
   return (
     <button
-      className="theme-toggle"
+      className="theme-toggle icon-btn"
       role="switch"
       aria-checked={dark}
       aria-label="Lights out (dark mode)"
@@ -45,7 +45,6 @@ export function ThemeToggle() {
           <path d="M14 11v3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       </span>
-      <span className="theme-label">{dark ? "Lights off" : "Lights on"}</span>
     </button>
   );
 }

@@ -76,7 +76,7 @@ export function HistoryScreen() {
         <>
           <DurationTabs value={shown} onChange={setDuration} counts={counts} />
           {rows.length === 0 ? (
-            <p className="muted">No {shown}-second tests yet. <a href="#/test">Take one.</a></p>
+            <p className="muted">No {shown}-second tests yet. <a href="#/">Take one.</a></p>
           ) : (
             <>
               <WpmChart rows={rows} />

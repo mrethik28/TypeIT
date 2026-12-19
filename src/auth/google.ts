@@ -3,7 +3,8 @@
 interface GsiButtonOptions {
   theme?: "outline" | "filled_blue" | "filled_black";
   size?: "small" | "medium" | "large";
-  shape?: "rectangular" | "pill";
+  type?: "standard" | "icon";
+  shape?: "rectangular" | "pill" | "circle" | "square";
   text?: "signin_with" | "signin" | "continue_with";
   width?: number;
 }

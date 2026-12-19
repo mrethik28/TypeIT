@@ -4,7 +4,8 @@ import { useAuth } from "./AuthContext";
 import { getGoogleId } from "./google";
 
 /** Google's own "Sign in with Google" button, rendered by their script. */
-export function GoogleButton({ size = "medium" }: { size?: "medium" | "large" }) {
+/** `icon` renders just the round "G" button, for the top bar. */
+export function GoogleButton({ size = "medium", icon = false }: { size?: "medium" | "large"; icon?: boolean }) {
   const { clientId, signIn } = useAuth();
   const { theme } = useTheme();
   const ref = useRef<HTMLDivElement>(null);
@@ -21,17 +22,23 @@ export function GoogleButton({ size = "medium" }: { size?: "medium" | "large" })
       .then((id) => {
         if (cancelled) return;
         el.replaceChildren();
-        id.renderButton(el, { theme: theme === "dark" ? "filled_black" : "outline", size, shape: "pill", text: "signin_with" });
+        const look = theme === "dark" ? "filled_black" : "outline";
+        id.renderButton(
+          el,
+          icon
+            ? { type: "icon", theme: look, size, shape: "circle" }
+            : { theme: look, size, shape: "pill", text: "signin_with" },
+        );
       })
       .catch((e: Error) => !cancelled && setError(e.message));
     return () => {
       cancelled = true;
     };
-  }, [clientId, signIn, theme, size]);
+  }, [clientId, signIn, theme, size, icon]);
 
   if (!clientId) return null;
   return (
-    <span className="google-button">
+    <span className="google-button" title={icon ? "Sign in with Google" : undefined}>
       <span ref={ref} />
       {error && <span className="error small" role="alert">{error}</span>}
     </span>

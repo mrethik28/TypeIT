@@ -34,7 +34,7 @@ export function LeaderboardScreen() {
       <DurationTabs value={duration} onChange={setDuration} />
       {state.error && <p className="error" role="alert">Couldn't load the leaderboard: {state.error}</p>}
       {!state.entries && !state.error && <p className="muted">Loading…</p>}
-      {state.entries?.length === 0 && <p className="muted">Nobody yet. <a href="#/test">Be the first.</a></p>}
+      {state.entries?.length === 0 && <p className="muted">Nobody yet. <a href="#/">Be the first.</a></p>}
       {!!state.entries?.length && (
         <table className="table">
           <caption className="sr-only">Top scores for {duration}-second tests</caption>

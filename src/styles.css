@@ -116,8 +116,10 @@ kbd { font-family: var(--mono); background: var(--surface); border: 1px solid va
 .topbar nav a { padding: .35rem .7rem; border-radius: 999px; text-decoration: none; color: var(--ink); }
 .topbar nav a:hover { background: var(--paper); }
 .topbar nav a[aria-current="page"] { background: var(--ink); color: var(--surface); }
-.topbar-end { margin-left: auto; display: flex; align-items: center; gap: .75rem; }
-.theme-toggle { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: .3rem .8rem .3rem .5rem; cursor: pointer; font: inherit; font-size: .9rem; }
+.topbar-end { margin-left: auto; display: flex; align-items: center; gap: .5rem; }
+.icon-btn { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 50%; cursor: pointer; text-decoration: none; transition: background .15s, color .15s; }
+.icon-btn:hover { background: var(--surface); }
+.icon-btn[aria-current="page"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 .theme-toggle .lamp-shade { fill: #f2c14e; stroke: #b8891d; stroke-width: 1; transition: fill .3s; }
 .theme-toggle .lamp { display: grid; filter: drop-shadow(0 0 4px #f2c14e99); }
 [data-theme="dark"] .theme-toggle .lamp-shade { fill: #2a2220; stroke: #6a5a52; }
@@ -135,20 +137,18 @@ kbd { font-family: var(--mono); background: var(--surface); border: 1px solid va
 [data-theme="dark"] .bubble::before { border-color: #7a1c1c; }
 
 @media (max-width: 760px) {
-  .layout { grid-template-columns: 1fr; gap: 1rem; padding: 1rem; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem; }
+  .topbar { padding: .6rem 1rem; gap: .5rem .75rem; }
+  .logo { font-size: 1.3rem; }
+  .logo span { font-size: 1.1rem; }
+  .topbar nav a { padding: .3rem .6rem; }
+  .topbar-end { gap: .35rem; }
+  .icon-btn { width: 2.1rem; height: 2.1rem; }
   .granny-panel { position: static; display: grid; grid-template-columns: 110px 1fr; gap: .75rem; align-items: center; }
   .bubble { margin-top: 0; font-size: .95rem; }
   .bubble::before { top: 50%; left: -11px; transform: translateY(-50%) rotate(-45deg); }
-  .theme-label { display: none; }
 }
 
-/* ============ cards ============ */
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-.card { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.25rem; color: var(--ink); text-decoration: none; transition: transform .15s, box-shadow .15s; }
-.card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgb(60 40 20 / .1); }
-[data-theme="dark"] .card:hover { box-shadow: 0 6px 22px #ff2a1a22; }
-.card h2 { margin: 0 0 .35rem; font-size: 1.25rem; }
-.card p { margin: 0; color: var(--muted); }
 
 /* ============ generic buttons: rectangular keycaps ============ */
 button, .button { font: inherit; cursor: pointer; }
@@ -341,6 +341,11 @@ button.danger { color: var(--bad); }
 .f-thumb { background: #ece6da; }
 [data-theme="dark"] .key { filter: brightness(.55) saturate(.8); border-color: #000; }
 [data-theme="dark"] .key.target, [data-theme="dark"] .key.flash { filter: none; }
+@media (max-width: 760px) {
+  .kb-row { gap: .25rem; }
+  .key { width: min(2.6rem, 7vw); height: min(2.6rem, 8.5vw); font-size: .9rem; }
+  .key.space { width: 60vw; }
+}
 
 /* ============ tables ============ */
 .table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
@@ -456,9 +461,13 @@ button.danger { color: var(--bad); }
 @keyframes vt-in { from { opacity: 0; } }
 
 /* ============ account ============ */
-.google-button { display: inline-flex; flex-direction: column; gap: .25rem; min-height: 32px; }
+/* Google's button is an iframe: with the page in color-scheme: dark, the browser paints an opaque
+   white backdrop behind it. Matching its own (light) scheme keeps it transparent. */
+.google-button { display: inline-flex; flex-direction: column; gap: .25rem; min-height: 32px; color-scheme: light; }
+.topbar .google-button { position: relative; }
+.topbar .google-button .error { position: absolute; top: calc(100% + .3rem); right: 0; width: max-content; max-width: 16rem; }
 .account { position: relative; }
-.account-chip { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: .2rem .8rem .2rem .25rem; font: inherit; font-size: .9rem; }
+.account-chip { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: .2rem; font: inherit; cursor: pointer; }
 .avatar { width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--surface); font: 700 .85rem var(--mono); }
 .account-menu { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 10; min-width: 14rem; display: grid; padding: .35rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0 / .18); }
 .account-menu button { text-align: left; border: none; background: none; color: var(--ink); padding: .55rem .75rem; border-radius: 8px; font: inherit; }

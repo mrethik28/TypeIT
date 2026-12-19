@@ -13,11 +13,16 @@ export function LearnScreen() {
   const [flash, setFlash] = useState<string | null>(null);
   const [stats, setStats] = useState({ words: 0, keys: 0, errors: 0 });
   const inputRef = useRef<HTMLInputElement>(null);
+  // True while Granny's bubble is still telling you off for a wrong key.
+  const scolding = useRef(false);
 
   useEffect(() => say("learnIntro"), [say]);
   useEffect(() => inputRef.current?.focus(), []);
   useEffect(() => {
-    if (stats.words > 0 && stats.words % 5 === 0) say("learnTips");
+    if (stats.words > 0 && stats.words % 5 === 0) {
+      scolding.current = false;
+      say("learnTips");
+    }
   }, [stats.words, say]);
 
   const done = typed.length === word.length;
@@ -27,6 +32,10 @@ export function LearnScreen() {
   const press = (ch: string) => {
     peck();
     if (ch === target) {
+      if (scolding.current) {
+        scolding.current = false;
+        say("learnFixed");
+      }
       setStats((s) => ({ ...s, keys: s.keys + 1 }));
       if (done) {
         setWord(nextWord());
@@ -35,7 +44,10 @@ export function LearnScreen() {
       } else setTyped(typed + ch);
       return;
     }
-    if (stats.errors % 3 === 0) say("learnMistake", "scoff");
+    if (stats.errors % 3 === 0) {
+      say("learnMistake", "scoff");
+      scolding.current = true;
+    }
     setStats((s) => ({ ...s, keys: s.keys + 1, errors: s.errors + 1 }));
     setFlash(ch);
     window.setTimeout(() => setFlash(null), 250);

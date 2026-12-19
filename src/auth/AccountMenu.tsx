@@ -21,13 +21,19 @@ export function AccountMenu() {
   }, [open]);
 
   if (!ready || !clientId) return null;
-  if (!user) return <GoogleButton />;
+  if (!user) return <GoogleButton icon />;
 
   return (
     <div className="account" ref={ref}>
-      <button className="account-chip" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)}>
+      <button
+        className="account-chip"
+        aria-label={`Account: ${user.nickname ?? "no leaderboard name yet"}`}
+        title={user.nickname ?? "Account"}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen((o) => !o)}
+      >
         <span className="avatar" aria-hidden="true">{(user.nickname ?? "?").slice(0, 1).toUpperCase()}</span>
-        {user.nickname ?? "Account"}
       </button>
       {open && (
         <div className="account-menu" role="menu">
