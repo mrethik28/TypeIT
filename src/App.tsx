@@ -1,0 +1,56 @@
+import { useEffect, useState } from "react";
+import { GrannyProvider } from "./granny/GrannyContext";
+import { HomeScreen } from "./screens/HomeScreen";
+import { TestScreen } from "./screens/TestScreen";
+import { LearnScreen } from "./screens/LearnScreen";
+import { HistoryScreen } from "./screens/HistoryScreen";
+import { LeaderboardScreen } from "./screens/LeaderboardScreen";
+
+const ROUTES = {
+  "": { label: "Home", Screen: HomeScreen },
+  test: { label: "Speed test", Screen: TestScreen },
+  learn: { label: "Learn to type", Screen: LearnScreen },
+  history: { label: "Your progress", Screen: HistoryScreen },
+  leaderboard: { label: "Leaderboard", Screen: LeaderboardScreen },
+} as const;
+export type Route = keyof typeof ROUTES;
+
+const current = (): Route => {
+  const r = location.hash.replace(/^#\/?/, "");
+  return (r in ROUTES ? r : "") as Route;
+};
+
+export function App() {
+  const [route, setRoute] = useState<Route>(current);
+  useEffect(() => {
+    const onHash = () => setRoute(current());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  useEffect(() => {
+    document.title = route ? `${ROUTES[route].label} · TypeIT` : "TypeIT";
+  }, [route]);
+
+  const { Screen } = ROUTES[route];
+  return (
+    <>
+      <header className="topbar">
+        <a href="#/" className="logo">
+          Type<span>IT</span>
+        </a>
+        <nav aria-label="Main">
+          {(Object.keys(ROUTES) as Route[])
+            .filter((r) => r)
+            .map((r) => (
+              <a key={r} href={`#/${r}`} aria-current={route === r ? "page" : undefined}>
+                {ROUTES[r].label}
+              </a>
+            ))}
+        </nav>
+      </header>
+      <GrannyProvider>
+        <Screen key={route} />
+      </GrannyProvider>
+    </>
+  );
+}
