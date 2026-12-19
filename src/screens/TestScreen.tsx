@@ -11,7 +11,7 @@ import {
   addHistory, bestWpm, loadHistory, loadSettings, saveSettings, type Settings, type WordSource,
 } from "../core/storage";
 import { COMMON_WORDS } from "../data/commonWords";
-import { useGranny } from "../granny/GrannyContext";
+import { useGranny, withViewTransition } from "../granny/GrannyContext";
 import { resultLine } from "../granny/lines";
 import { fetchTopicWords } from "../api";
 import { SubmitScore } from "./SubmitScore";
@@ -30,7 +30,7 @@ function makeWords(source: WordSource, pool: string[], avgLen: number, n = BATCH
 }
 
 export function TestScreen() {
-  const { say, peck } = useGranny();
+  const { say, peck, setStage } = useGranny();
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [phase, setPhase] = useState<Phase>("setup");
   const [test, setTest] = useState<TestState>(() => createTest([]));
@@ -41,6 +41,17 @@ export function TestScreen() {
   const inputRef = useRef<HTMLInputElement>(null);
   const testRef = useRef(test);
   testRef.current = test;
+  const [runId, setRunId] = useState(0);
+  // Focus the typing input whenever a test begins (after any layout transition).
+  useEffect(() => {
+    if (runId) inputRef.current?.focus();
+  }, [runId]);
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+
+  // Granny takes centre stage while you pick settings.
+  useLayoutEffect(() => setStage(phase === "setup"), [phase, setStage]);
+  useEffect(() => () => setStage(false), [setStage]);
 
   useEffect(() => say("testSetup"), [say]);
   useEffect(() => saveSettings(settings), [settings]);
@@ -54,6 +65,9 @@ export function TestScreen() {
     async () => {
       let words = COMMON_WORDS;
       let source = settings.source;
+      // Leaving the centre stage: animate Granny to the side with the first state change.
+      const step = phase === "setup" ? withViewTransition : (fn: () => void) => fn();
+
       if (source === "topic") {
         const topic = normalizeTopic(settings.topic);
         if (!TOPIC_PATTERN.test(topic)) {
@@ -63,8 +77,10 @@ export function TestScreen() {
         if (lastTopic.current === topic) {
           words = pool;
         } else {
-          setPhase("loading");
-          say("topicLoading", "think");
+          step(() => {
+            setPhase("loading");
+            say("topicLoading", "think");
+          });
           try {
             words = await fetchTopicWords(topic);
             lastTopic.current = topic;
@@ -75,15 +91,19 @@ export function TestScreen() {
           }
         }
       }
-      setPool(words);
-      setEffectiveSource(source);
-      setTest(createTest(makeWords(source, words, settings.avgLen)));
-      setResult(null);
-      setPhase("running");
-      if (source === settings.source) say("testReady");
-      requestAnimationFrame(() => inputRef.current?.focus());
+      const begin = () => {
+        setPool(words);
+        setEffectiveSource(source);
+        setTest(createTest(makeWords(source, words, settings.avgLen)));
+        setResult(null);
+        setPhase("running");
+        setRunId((n) => n + 1);
+        if (source === settings.source) say("testReady");
+      };
+      if (phaseRef.current === "setup") step(begin);
+      else begin();
     },
-    [pool, settings, say],
+    [phase, pool, settings, say],
   );
 
   // clock
@@ -140,7 +160,7 @@ export function TestScreen() {
 
   return (
     <section>
-      <h1>Speed test</h1>
+      <h1 className={phase === "setup" ? "sr-only" : undefined}>Speed test</h1>
       <fieldset className="deck" disabled={locked}>
         <legend className="sr-only">Test settings</legend>
         <div className="deck-group">

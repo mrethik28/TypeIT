@@ -430,3 +430,26 @@ button.danger { color: var(--bad); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ============ centre stage (speed-test setup) ============ */
+.granny-panel svg { view-transition-name: granny; }
+.bubble { view-transition-name: bubble; }
+.deck { view-transition-name: deck; }
+::view-transition-group(granny), ::view-transition-group(bubble), ::view-transition-group(deck) { animation-duration: .55s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+.layout.is-stage { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1.25rem; }
+.layout.is-stage .granny-panel { position: static; width: min(100%, 36rem); display: flex; flex-direction: column; align-items: center; }
+.layout.is-stage .granny-panel svg { width: 230px; }
+.layout.is-stage .bubble { width: 100%; text-align: center; }
+.layout.is-stage .content { width: 100%; max-width: 880px; }
+.layout.is-stage .deck { justify-content: center; }
+.layout.is-stage .deck .return-key { margin-left: 0; }
+@media (max-width: 760px) {
+  .layout.is-stage .granny-panel { display: flex; }
+  .layout.is-stage .granny-panel svg { width: 160px; }
+  .layout.is-stage .bubble::before { top: -11px; left: 50%; transform: translateX(-50%) rotate(45deg); }
+}
+/* the deck changes layout as it moves: swap the snapshots instead of cross-fading them */
+::view-transition-old(deck), ::view-transition-old(bubble) { animation: vt-out .15s ease-in both; }
+::view-transition-new(deck), ::view-transition-new(bubble) { animation: vt-in .25s .3s ease-out both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }

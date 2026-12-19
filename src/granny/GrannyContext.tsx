@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTheme } from "../theme";
 import { Granny } from "./Granny";
@@ -6,6 +7,8 @@ import { linesFor, pick, type LineKey, type Mood } from "./lines";
 interface GrannyApi {
   say: (key: LineKey, mood?: Mood) => void;
   peck: () => void;
+  /** Centre stage (big, middle) vs. sidebar. */
+  setStage: (centre: boolean) => void;
 }
 
 const Ctx = createContext<GrannyApi | null>(null);
@@ -18,6 +21,15 @@ export function useGranny(): GrannyApi {
 
 const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
+/** Run a state change inside a View Transition when the browser supports it. */
+export function withViewTransition(fn: () => void) {
+  if (!document.startViewTransition || reduceMotion()) {
+    fn();
+    return;
+  }
+  document.startViewTransition(() => flushSync(fn));
+}
+
 export function GrannyProvider({ children }: { children: ReactNode }) {
   const { theme } = useTheme();
   const dark = theme === "dark";
@@ -28,6 +40,7 @@ export function GrannyProvider({ children }: { children: ReactNode }) {
   const [mood, setMood] = useState<Mood>("idle");
   const [shown, setShown] = useState(0);
   const [typing, setTyping] = useState(false);
+  const [stage, setStage] = useState(false);
   const typingTimer = useRef<number | undefined>(undefined);
 
   const say = useCallback((key: LineKey, m: Mood = "idle") => {
@@ -58,12 +71,12 @@ export function GrannyProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(id);
   }, [shown, line, dark]);
 
-  const api = useMemo(() => ({ say, peck }), [say, peck]);
+  const api = useMemo(() => ({ say, peck, setStage }), [say, peck]);
   const talking = shown < line.length;
 
   return (
     <Ctx.Provider value={api}>
-      <div className="layout">
+      <div className={stage ? "layout is-stage" : "layout"}>
         <aside className="granny-panel">
           <Granny mood={mood} talking={talking} typing={typing || talking} />
           {line && (
